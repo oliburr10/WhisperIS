@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from whipseris.data import SNR_LEVELS_DB, add_noise, fit_length, snr_db
+from whisperis.data import SNR_LEVELS_DB, add_noise, fit_length, snr_db
 
 @pytest.fixture
 def speech():
@@ -39,7 +39,7 @@ def test_no_clippig(speech, noise):
 # is the original audio left untouched
 def test_speech_is_not_modified(speech, noise):
     original = speech.copy()
-    add_noise(speech, noise, 0, rng=np.random.default_rng)
+    add_noise(speech, noise, 0, rng=np.random.default_rng(0))
     np.testing.assert_array_equal(speech, original)
 
 # is short noise repeated
@@ -49,7 +49,7 @@ def test_short_noise_is_repeated():
 # Does bad input give a clear error
 def test_empty_noise_raises(speech):
     with pytest.raises(ValueError): # test passes only if the error happens
-        add_noise(speech, np.array([], dtype=np.float32))
+        add_noise(speech, np.array([], dtype=np.float32), 10)
 
 def test_stereo_raises(speech, noise):
     with pytest.raises(ValueError):

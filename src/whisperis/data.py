@@ -9,6 +9,7 @@ import numpy as np
 
 SAMPLE_RATE = 160000 # Whisper expects 16 khz audio
 SNR_LEVELS_DB = (20, 10, 5, 0) # Shared by data pipeline, training and eval
+SAMROMUR = "Language-anc-voice-lab/samromur_asr" # hugging face Dataset name
 
 def load_audio(path: str | Path, sr: int = SAMPLE_RATE):
     # load any audio files as mono float32 at sr Hz
@@ -16,6 +17,50 @@ def load_audio(path: str | Path, sr: int = SAMPLE_RATE):
 
     audio, _ = librosa.load(path, sr=sr, mono=True)
     return audio.astype(np.float32)
+
+
+def example_to_clip(example: dict, sr: int = SAMPLE_RATE) -> dict:
+    """
+
+    Convert one raw samromur example into the clip format used across WhisperIS
+    Renames the columns, and resamples the audio to sr if needed
+    
+    """
+
+    audio = np.asarray(example["audio"]["array"], dtype=np.float32)
+    orig_sr = example["audio"]["sampling_rate"]
+    if orig_sr != sr:
+        import librosa
+
+        audio = librosa.resample(audio, orig_sr=orig_sr, target_sr=sr)
+
+    return {
+        "id": example["audio_id"], 
+        "audio": audio.astype(np.float32),
+        "text": example["normalized_text"],
+        "speaker_id": example["speaker_id"],
+        "duration": len(audio) / sr,
+    }
+
+def load_samromur(split: str, n: int | None = None) -> list[dict]:
+    # loads clips from Samromur as a list of clip dicts
+
+    # split: "train", "validation" or "test"
+    # n: number of clips to load
+
+    from datasets import load_dataset # heavy import, only needed here
+    ds = load_dataset(SAMROMUR, split=split, streaming=True, trust_remote_code=True)
+    if n is not None:
+        ds = ds.take(n)
+    
+    clips = []
+    for example in ds:
+        clips.append(example_to_clip(example))
+    return clips
+
+
+
+
 
 def power(x): # HOW LOUD is the signal
     # Average power of a signal
@@ -68,6 +113,9 @@ def add_noise(
     if peak > 1.0:
         mixed = mixed / peak
     return mixed.astype(np.float32)
+
+
+
     
 
 
