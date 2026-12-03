@@ -9,7 +9,7 @@ import numpy as np
 
 SAMPLE_RATE = 160000 # Whisper expects 16 khz audio
 SNR_LEVELS_DB = (20, 10, 5, 0) # Shared by data pipeline, training and eval
-SAMROMUR = "Language-anc-voice-lab/samromur_asr" # hugging face Dataset name
+SAMROMUR = "language-and-voice-lab/samromur_asr" # hugging face Dataset name
 
 def load_audio(path: str | Path, sr: int = SAMPLE_RATE):
     # load any audio files as mono float32 at sr Hz
