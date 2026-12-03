@@ -35,7 +35,28 @@ def test_no_clippig(speech, noise):
     loud = speech * 9 # peaks at 0.9
     mixed = add_noise(loud, noise, 0, rng=np.random.default_rng(0))
     assert np.max(np.abs(mixed)) <= 1.0
- 
+
+# is the original audio left untouched
+def test_speech_is_not_modified(speech, noise):
+    original = speech.copy()
+    add_noise(speech, noise, 0, rng=np.random.default_rng)
+    np.testing.assert_array_equal(speech, original)
+
+# is short noise repeated
+def test_short_noise_is_repeated():
+    assert len(fit_length(np.ones(100), 1000, np.random.default_rng(0))) == 1000
+
+# Does bad input give a clear error
+def test_empty_noise_raises(speech):
+    with pytest.raises(ValueError): # test passes only if the error happens
+        add_noise(speech, np.array([], dtype=np.float32))
+
+def test_stereo_raises(speech, noise):
+    with pytest.raises(ValueError):
+        add_noise(np.stack([speech, speech]), noise, 10)
+
+# these tests prove the broken inputs fails with a clear message (dont want to produce bad training data)
+        
 
 
 
