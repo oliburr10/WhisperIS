@@ -58,6 +58,15 @@ def load_samromur(split: str, n: int | None = None) -> list[dict]:
         clips.append(example_to_clip(example))
     return clips
 
+def filter_by_duration(clips: list[dict], min_s: float = 1.0, max_s: float = 30.0) -> list[dict]:
+    """
+    keep only clips whose duration in sec, is between min_s and max_s
+
+    too short: often brokn or silence
+    too long: Whisper cannot handle more than 30 sec of audio
+    """
+
+    return [clip for clip in clips if min_s <= clip["duration"] <= max_s]
 
 
 

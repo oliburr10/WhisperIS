@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from whisperis.data import SNR_LEVELS_DB, add_noise, fit_length, snr_db
+from whisperis.data import SNR_LEVELS_DB, add_noise, filter_by_duration, fit_length, snr_db
 
 @pytest.fixture
 def speech():
@@ -55,8 +55,20 @@ def test_stereo_raises(speech, noise):
     with pytest.raises(ValueError):
         add_noise(np.stack([speech, speech]), noise, 10)
 
+def test_filter_removes_short_and_long():
+    clips = [{'duration': d} for d in (0.5, 3.0, 10.0, 45.0)]
+    result = filter_by_duration(clips)
+    assert [c["duration"] for c in result] == [3.0, 10.0]
+
+def test_filter_keeps_boundaries():
+    clips = [{"duration": 1.0}, {"duration": 30.0}]
+    assert len(filter_by_duration(clips)) == 2
+
+def test_filter_empty_list():
+    assert filter_by_duration([]) == []
+
 # these tests prove the broken inputs fails with a clear message (dont want to produce bad training data)
-        
+    
 
 
 
