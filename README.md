@@ -6,3 +6,8 @@ Speech-to-text models work well on clean audio but struggle in noise, especially
 **In progress.** 
 
 Data pipeline and evaluation are done somewhat done; training, serving and monitoring are next (Exciting!)
+
+
+## Data
+
+[Samrómur](https://huggingface.co/datasets/language-and-voice-lab/samromur_asr) by the Language and Voice Lab, Reykjavík University (CC BY 4.0).
